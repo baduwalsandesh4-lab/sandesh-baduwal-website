@@ -1,0 +1,292 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Owner-only verification: strictly requires Google-verified email matching the authorized owner
+    function isOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'sandeshbaduwal18@gmail.com';
+    }
+
+    function isValidString(data, field, minLen, maxLen) {
+      return data[field] is string
+        && data[field].size() >= minLen
+        && data[field].size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isSafeUrl(url) {
+      return url is string && url.size() <= 600 && (
+        url == ''
+        || url.matches('^https://.*')
+        || url.matches('^http://.*')
+        || url.matches('^/.*')
+      );
+    }
+
+    function isOptionalSafeUrl(data, field) {
+      return !(field in data) || isSafeUrl(data[field]);
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isBoundedStringList(data, field, maxSize) {
+      return !(field in data) || (
+        data[field] is list
+        && data[field].size() <= maxSize
+        && (data[field].size() == 0 || data[field][0] is string)
+      );
+    }
+
+    function isBoundedMapList(data, field, maxSize) {
+      return !(field in data) || (
+        data[field] is list
+        && data[field].size() <= maxSize
+        && (data[field].size() == 0 || data[field][0] is map)
+      );
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'siteName', 'logoText', 'heroWelcome', 'heroTitle', 'heroSubtitle',
+          'contactEmail', 'themeAccent', 'themeSecondary', 'defaultTheme', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'siteName', 'logoText', 'logoUrl', 'bannerUrl', 'profilePhotoUrl',
+          'heroWelcome', 'heroTitle', 'heroSubtitle', 'heroIntro',
+          'heroCtaPrimary', 'heroCtaSecondary', 'aboutTitle', 'aboutBio',
+          'aboutHighlights', 'locationCountry', 'locationProvince',
+          'locationDistrict', 'locationMunicipality', 'schoolName',
+          'contactEmail', 'mapQuery', 'footerNote', 'copyrightText',
+          'themeAccent', 'themeSecondary', 'defaultTheme',
+          'seoTitle', 'seoDescription', 'seoKeywords', 'customDomain',
+          'navItems', 'socialLinks', 'updatedAt'
+        ])
+        && isValidString(data, 'siteName', 1, 100)
+        && isValidString(data, 'logoText', 1, 40)
+        && isOptionalSafeUrl(data, 'logoUrl')
+        && isOptionalSafeUrl(data, 'bannerUrl')
+        && isOptionalSafeUrl(data, 'profilePhotoUrl')
+        && isValidString(data, 'heroWelcome', 1, 120)
+        && isValidString(data, 'heroTitle', 1, 120)
+        && isValidString(data, 'heroSubtitle', 1, 180)
+        && isOptionalString(data, 'heroIntro', 1200)
+        && isOptionalString(data, 'heroCtaPrimary', 60)
+        && isOptionalString(data, 'heroCtaSecondary', 60)
+        && isOptionalString(data, 'aboutTitle', 120)
+        && isOptionalString(data, 'aboutBio', 3000)
+        && isBoundedStringList(data, 'aboutHighlights', 8)
+        && isOptionalString(data, 'locationCountry', 80)
+        && isOptionalString(data, 'locationProvince', 80)
+        && isOptionalString(data, 'locationDistrict', 80)
+        && isOptionalString(data, 'locationMunicipality', 120)
+        && isOptionalString(data, 'schoolName', 160)
+        && isValidString(data, 'contactEmail', 3, 160)
+        && isOptionalString(data, 'mapQuery', 240)
+        && isOptionalString(data, 'footerNote', 400)
+        && isOptionalString(data, 'copyrightText', 160)
+        && isValidHexColor(data.themeAccent)
+        && isValidHexColor(data.themeSecondary)
+        && (data.defaultTheme == 'dark' || data.defaultTheme == 'light')
+        && isOptionalString(data, 'seoTitle', 120)
+        && isOptionalString(data, 'seoDescription', 320)
+        && isOptionalString(data, 'seoKeywords', 400)
+        && isOptionalString(data, 'customDomain', 120)
+        && isBoundedMapList(data, 'navItems', 10)
+        && isBoundedMapList(data, 'socialLinks', 8)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEducation(data) {
+      return data.keys().hasAll(['institution', 'program', 'period', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'institution', 'program', 'period', 'location', 'description',
+          'highlights', 'order', 'updatedAt'
+        ])
+        && isValidString(data, 'institution', 1, 160)
+        && isValidString(data, 'program', 1, 160)
+        && isValidString(data, 'period', 1, 60)
+        && isOptionalString(data, 'location', 160)
+        && isOptionalString(data, 'description', 1200)
+        && isBoundedStringList(data, 'highlights', 8)
+        && data.order is number
+        && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSkill(data) {
+      return data.keys().hasAll(['name', 'category', 'level', 'order', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'category', 'level', 'summary', 'order', 'updatedAt'])
+        && isValidString(data, 'name', 1, 100)
+        && isValidString(data, 'category', 1, 80)
+        && data.level is number && data.level >= 0 && data.level <= 100
+        && isOptionalString(data, 'summary', 400)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['title', 'category', 'summary', 'featured', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'category', 'summary', 'description', 'imageUrl', 'tags',
+          'liveUrl', 'repoUrl', 'featured', 'year', 'order', 'updatedAt'
+        ])
+        && isValidString(data, 'title', 1, 140)
+        && isValidString(data, 'category', 1, 80)
+        && isValidString(data, 'summary', 1, 360)
+        && isOptionalString(data, 'description', 2000)
+        && isOptionalSafeUrl(data, 'imageUrl')
+        && isBoundedStringList(data, 'tags', 8)
+        && isOptionalSafeUrl(data, 'liveUrl')
+        && isOptionalSafeUrl(data, 'repoUrl')
+        && data.featured is bool
+        && isOptionalString(data, 'year', 20)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'category', 'imageUrl', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'category', 'caption', 'location', 'date', 'imageUrl', 'order', 'updatedAt'
+        ])
+        && isValidString(data, 'title', 1, 140)
+        && isValidString(data, 'category', 1, 80)
+        && isOptionalString(data, 'caption', 600)
+        && isOptionalString(data, 'location', 140)
+        && isOptionalString(data, 'date', 40)
+        && isSafeUrl(data.imageUrl) && data.imageUrl.size() >= 1
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAchievement(data) {
+      return data.keys().hasAll(['title', 'issuer', 'year', 'order', 'updatedAt'])
+        && data.keys().hasOnly([
+          'title', 'issuer', 'year', 'category', 'description', 'order', 'updatedAt'
+        ])
+        && isValidString(data, 'title', 1, 160)
+        && isValidString(data, 'issuer', 1, 140)
+        && isValidString(data, 'year', 1, 20)
+        && isOptionalString(data, 'category', 80)
+        && isOptionalString(data, 'description', 1000)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && data.keys().hasOnly(['name', 'email', 'subject', 'message', 'read', 'createdAt'])
+        && isValidString(data, 'name', 1, 120)
+        && isValidString(data, 'email', 3, 160)
+        && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && isValidString(data, 'subject', 1, 180)
+        && isValidString(data, 'message', 1, 2500)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Site configuration: published is public, draft is owner-only
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId) && (configId == 'published' || (configId == 'draft' && isOwner()));
+      allow list: if false;
+      allow create: if isOwner()
+        && isValidId(configId)
+        && (configId == 'published' || configId == 'draft')
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(configId)
+        && (configId == 'published' || configId == 'draft')
+        && isValidSiteConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(configId) && configId == 'draft';
+    }
+
+    // Public portfolio content collections (owner-only writes)
+    match /education/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isOwner() && isValidId(itemId) && isValidEducation(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isOwner() && isValidId(itemId) && isValidEducation(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(itemId);
+    }
+
+    match /skills/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isOwner() && isValidId(itemId) && isValidSkill(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isOwner() && isValidId(itemId) && isValidSkill(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(itemId);
+    }
+
+    match /projects/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isOwner() && isValidId(itemId) && isValidProject(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isOwner() && isValidId(itemId) && isValidProject(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(itemId);
+    }
+
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isOwner() && isValidId(itemId) && isValidGalleryItem(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isOwner() && isValidId(itemId) && isValidGalleryItem(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(itemId);
+    }
+
+    match /achievements/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isOwner() && isValidId(itemId) && isValidAchievement(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isOwner() && isValidId(itemId) && isValidAchievement(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(itemId);
+    }
+
+    // Contact messages: public create with strict validation; PII read/update/delete strictly owner-only
+    match /contactMessages/{messageId} {
+      allow get: if isOwner() && isValidId(messageId);
+      allow list: if isOwner();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().read == false
+        && incoming().createdAt == request.time;
+      allow update: if isOwner()
+        && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read'])
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isOwner() && isValidId(messageId);
+    }
+  }
+}

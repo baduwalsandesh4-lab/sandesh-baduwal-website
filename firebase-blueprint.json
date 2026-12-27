@@ -1,0 +1,170 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Publicly rendered portfolio settings, branding, hero copy, theme palette, SEO metadata, and navigation.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "logoText": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "logoUrl": { "type": "string", "maxLength": 600 },
+        "bannerUrl": { "type": "string", "maxLength": 600 },
+        "profilePhotoUrl": { "type": "string", "maxLength": 600 },
+        "heroWelcome": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "heroTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "heroSubtitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "heroIntro": { "type": "string", "maxLength": 1200 },
+        "heroCtaPrimary": { "type": "string", "maxLength": 60 },
+        "heroCtaSecondary": { "type": "string", "maxLength": 60 },
+        "aboutTitle": { "type": "string", "maxLength": 120 },
+        "aboutBio": { "type": "string", "maxLength": 3000 },
+        "aboutHighlights": { "type": "array", "description": "Up to 8 short personal focus items" },
+        "locationCountry": { "type": "string", "maxLength": 80 },
+        "locationProvince": { "type": "string", "maxLength": 80 },
+        "locationDistrict": { "type": "string", "maxLength": 80 },
+        "locationMunicipality": { "type": "string", "maxLength": 120 },
+        "schoolName": { "type": "string", "maxLength": 160 },
+        "contactEmail": { "type": "string", "maxLength": 160 },
+        "mapQuery": { "type": "string", "maxLength": 240 },
+        "footerNote": { "type": "string", "maxLength": 400 },
+        "copyrightText": { "type": "string", "maxLength": 160 },
+        "themeAccent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "themeSecondary": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "maxLength": 7 },
+        "defaultTheme": { "type": "string", "enum": ["dark", "light"] },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "seoKeywords": { "type": "string", "maxLength": 400 },
+        "customDomain": { "type": "string", "maxLength": 120 },
+        "navItems": { "type": "array", "description": "Up to 10 navigation item objects" },
+        "socialLinks": { "type": "array", "description": "Up to 8 social link objects" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "logoText", "heroWelcome", "heroTitle", "heroSubtitle", "contactEmail", "themeAccent", "themeSecondary", "defaultTheme"]
+    },
+    "EducationItem": {
+      "title": "EducationItem",
+      "description": "Academic record displayed on the Education section.",
+      "type": "object",
+      "properties": {
+        "institution": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "program": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "period": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "location": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "highlights": { "type": "array", "description": "Up to 8 academic highlights" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["institution", "program", "period", "order"]
+    },
+    "SkillItem": {
+      "title": "SkillItem",
+      "description": "Skill entry displayed on the My Skills section.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "level": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "category", "level", "order"]
+    },
+    "ProjectItem": {
+      "title": "ProjectItem",
+      "description": "Portfolio project displayed on the My Projects section.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "tags": { "type": "array", "description": "Up to 8 technology tags" },
+        "liveUrl": { "type": "string", "maxLength": 400 },
+        "repoUrl": { "type": "string", "maxLength": 400 },
+        "featured": { "type": "boolean" },
+        "year": { "type": "string", "maxLength": 20 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "summary", "featured", "order"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Photograph or visual showcase item in My Gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "caption": { "type": "string", "maxLength": 600 },
+        "location": { "type": "string", "maxLength": 140 },
+        "date": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "imageUrl", "order"]
+    },
+    "AchievementItem": {
+      "title": "AchievementItem",
+      "description": "Award, recognition, or milestone in My Achievements.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "issuer": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "year": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "category": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "issuer", "year", "order"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Incoming contact inquiry submitted by a visitor (PII restricted to owner).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "SiteConfig" },
+      "description": "Stores published (public read) and draft (owner-only read) portfolio configuration documents."
+    },
+    "/education/{itemId}": {
+      "schema": { "$ref": "EducationItem" },
+      "description": "Publicly readable academic history records managed only by the owner."
+    },
+    "/skills/{itemId}": {
+      "schema": { "$ref": "SkillItem" },
+      "description": "Publicly readable skill records managed only by the owner."
+    },
+    "/projects/{itemId}": {
+      "schema": { "$ref": "ProjectItem" },
+      "description": "Publicly readable portfolio projects managed only by the owner."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "GalleryItem" },
+      "description": "Publicly readable gallery images managed only by the owner."
+    },
+    "/achievements/{itemId}": {
+      "schema": { "$ref": "AchievementItem" },
+      "description": "Publicly readable achievements and awards managed only by the owner."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "ContactMessage" },
+      "description": "Visitor contact submissions (public create, owner-only read/update/delete for PII protection)."
+    }
+  }
+}
